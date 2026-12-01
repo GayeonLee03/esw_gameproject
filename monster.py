@@ -4,7 +4,7 @@ class Monster:
         self.image = image
         self.x = x
         self.y = y
-        self.hp = 100
+        self.hp = 10
 
     def draw(self, screen, camera_x, camera_y):
         screen.paste(
