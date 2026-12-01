@@ -5,11 +5,11 @@ class Player:
         self.y = y
 
     def draw(self, screen, camera_x, camera_y):
-    screen.paste(
-        self.image,
-        (self.x - camera_x, self.y - camera_y),
-        self.image
-    ) #월드좌표에서 카메라 좌표를 빼면 화면에서의 좌표가 나옴
+        screen.paste(
+            self.image,
+            (self.x - camera_x, self.y - camera_y),
+            self.image
+        ) #월드좌표에서 카메라 좌표를 빼면 화면에서의 좌표가 나옴
 
     def move(self, command, world_width, world_height):
         if command['up_pressed']:

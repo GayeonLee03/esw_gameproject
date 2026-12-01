@@ -70,13 +70,13 @@ def main():
     equipped = EquippedMonster("Pipi", Image.open("images/equipped_monster.png").convert("RGBA"))
     ball = MonsterBall(Image.open("images/monster_ball.png").convert("RGBA"))
 
-    game_started = "start"
+    game_state = "start"
     joystick.disp.image(start_image)
 
     while True:
-        if game_started == "start":
+        if game_state == "start":
             if not joystick.button_A.value:
-                game_started = "world"
+                game_state = "world"
                 draw_world(joystick, world, player, monster)
             
         elif game_state == "world":
