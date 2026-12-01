@@ -6,5 +6,9 @@ class Monster:
         self.y = y
         self.hp = 100
 
-    def draw(self, screen):
-        screen.paste(self.image, (self.x, self.y), self.image)
+    def draw(self, screen, camera_x, camera_y):
+        screen.paste(
+            self.image,
+            (self.x - camera_x, self.y - camera_y),
+            self.image
+        )
