@@ -55,7 +55,8 @@ def main():
             player.draw(my_image)
             monster.draw(my_image)
 
-            joystick.disp.image(my_image)  
+            joystick.disp.image(my_image)
+            
 
         time.sleep(0.05)
 

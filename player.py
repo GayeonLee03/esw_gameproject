@@ -6,6 +6,7 @@ class Player:
 
     def draw(self, screen):
         screen.paste(self.image, (self.x, self.y), self.image)
+
     def move(self, command):
         if command['up_pressed']:
             self.y -= 5
