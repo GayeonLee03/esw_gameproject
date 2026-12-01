@@ -7,7 +7,8 @@ from equipped_monster import EquippedMonster
 from monster_ball import MonsterBall
 
 def draw_world(joystick, world, player, monster, ball):
-    center_x = (240 - player.image.width) // 2 #화면 중앙
+    #디스플레이 크기에서 플레이어 이미지 크기 빼서 화면 중앙 값 구하기
+    center_x = (240 - player.image.width) // 2 
     center_y = (240 - player.image.height) // 2
 
     camera_x = player.x - center_x #조이스틱 이동에 따른 카메라 좌표 계산
@@ -89,6 +90,8 @@ def main():
     battle_ready = False
     attack_ready = False
     attack_time = None
+    b_ready = False
+    turn = 1
     joystick.disp.image(start_image)
 
     while True:
