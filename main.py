@@ -6,7 +6,7 @@ from monster import Monster
 from equipped_monster import EquippedMonster
 from monster_ball import MonsterBall
 
-def draw_world(joystick, world, player, monster):
+def draw_world(joystick, world, player, monster, ball):
     center_x = (240 - player.image.width) // 2
     center_y = (240 - player.image.height) // 2
 
@@ -21,7 +21,25 @@ def draw_world(joystick, world, player, monster):
     ))
 
     monster.draw(my_image, camera_x, camera_y)
+    ball.draw(my_image, camera_x, camera_y)
     player.draw(my_image, camera_x, camera_y)
+
+    # 몬스터볼 개수 표시
+    draw = ImageDraw.Draw(my_image)
+
+    draw.rectangle((175, 5, 235, 32), fill="black")
+
+    my_image.paste(
+        ball.image,
+        (178, 7),
+        ball.image
+    )
+
+    draw.text(
+        (205, 13),
+        "x" + str(ball.count),
+        fill="white"
+    )
 
     joystick.disp.image(my_image)
 
@@ -56,16 +74,22 @@ def main():
     )
 
     equipped = EquippedMonster("Pipi", Image.open("images/equipped_monster.png").convert("RGBA"))
-    ball = MonsterBall(Image.open("images/monster_ball.png").convert("RGBA"))
+    ball = MonsterBall(
+    Image.open("images/monster_ball.png").convert("RGBA"),
+    player.x - 60,
+    player.y
+    )
 
     game_state = "start"
+    escaping = False
+    battle_ready = False
     joystick.disp.image(start_image)
 
     while True:
         if game_state == "start":
             if not joystick.button_A.value:
                 game_state = "world"
-                draw_world(joystick, world, player, monster)
+                draw_world(joystick, world, player, monster, ball)
             
         elif game_state == "world":
             command = {'move': False, 'up_pressed': False, 'down_pressed': False, 'left_pressed': False, 'right_pressed': False}
@@ -87,16 +111,33 @@ def main():
                 command['move'] = True
 
             player.move(command, world.width, world.height)
+            if player.collides_with(ball):
+                ball.count += 1
+                ball.respawn(world, player, monster)
 
-            if player.collides_with(monster):
+            if not player.collides_with(monster):
+                escaping = False
+
+            if player.collides_with(monster) and not escaping:
                 game_state = "battle"
+                battle_ready = False
                 draw_battle(joystick, player, monster)
 
             else:
-                draw_world(joystick, world, player, monster)
+                draw_world(joystick, world, player, monster, ball)
 
         elif game_state == "battle":
-            pass
+            if (joystick.button_U.value and
+                joystick.button_D.value and
+                joystick.button_L.value and
+                joystick.button_R.value):
+
+                battle_ready = True
+
+            elif battle_ready:
+                game_state = "world"
+                escaping = True
+                draw_world(joystick, world, player, monster, ball)
             
 
         time.sleep(0.05)
