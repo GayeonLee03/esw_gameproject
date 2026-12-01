@@ -26,19 +26,11 @@ def draw_world(joystick, world, player, monster):
     joystick.disp.image(my_image)
 
 def draw_battle(joystick, player, monster):
-    battle_image = Image.new("RGB", (240, 240), "lightgreen")
-    draw = ImageDraw.Draw(battle_image)
+    battle_image = Image.open("images/battle.png").convert("RGB")
+    battle_image = battle_image.resize((240, 240))
 
-    draw.text((75, 15), "BATTLE MODE", fill="black")
-    draw.text((155, 40), monster.name, fill="black")
-
-    battle_image.paste(
-        monster.image, (165, 55), monster.image
-    )
-
-    battle_image.paste(
-        player.image, (35, 155), player.image
-    )
+    battle_image.paste(monster.image, (145, 18), monster.image)
+    battle_image.paste(player.image, (20, 170), player.image)
 
     joystick.disp.image(battle_image)
 
@@ -46,12 +38,8 @@ def main():
     joystick = Joystick()
 
     start_image = Image.open("images/start.png").convert("RGB")
-    background = Image.open("images/background.png").convert("RGB")
-    world = Image.new("RGB", (720, 720))
-
-    for x in range(0, 720, 240):
-        for y in range(0, 720, 240):
-            world.paste(background, (x, y))
+    
+    world = Image.open("images/background.png").convert("RGB")
 
     player_image = Image.open("images/player.png").convert("RGBA")
 
