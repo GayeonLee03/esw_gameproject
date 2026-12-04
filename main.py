@@ -44,16 +44,31 @@ def draw_world(joystick, world, player, monster, ball):
 
     joystick.disp.image(my_image)
 
-def draw_battle(joystick, player, monster):
+def draw_battle(joystick, player, monster, ball, menu):
     battle_image = Image.open("images/battle.png").convert("RGB")
 
-    battle_image.paste(monster.image, (145, 18), monster.image)
-    battle_image.paste(player.image, (20, 170), player.image)
+    # 몬스터와 플레이어를 발판 위에 표시
+    battle_image.paste(monster.image, (168, 49), monster.image)
+    battle_image.paste(player.image, (43, 86), player.image)
 
     draw = ImageDraw.Draw(battle_image)
 
-    draw.text((20, 35), str(monster.hp), fill="white")
-    draw.text((180, 190), str(player.hp), fill="white")
+    # 몬스터볼 개수 표시
+    draw.text((30, 5), str(ball.count), fill="black")
+
+    # HP 표시
+    draw.text((150, 28), "HP : " + str(monster.hp), fill="white")
+    draw.text((15, 65), "HP : " + str(player.hp), fill="white")
+
+    # 선택된 메뉴에 흰색 테두리 표시
+    if menu == 0:
+        draw.rectangle((5, 165, 76, 235), outline="white", width=3)
+
+    elif menu == 1:
+        draw.rectangle((84, 165, 155, 235), outline="white", width=3)
+
+    elif menu == 2:
+        draw.rectangle((163, 165, 234, 235), outline="white", width=3)
 
     joystick.disp.image(battle_image)
 
@@ -87,11 +102,10 @@ def main():
 
     game_state = "start"
     escaping = False
-    battle_ready = False
+    menu = 1
+    menu_ready = False
     attack_ready = False
     attack_time = None
-    b_ready = False
-    turn = 1
     joystick.disp.image(start_image)
 
     while True:
@@ -129,46 +143,88 @@ def main():
 
             if player.collides_with(monster) and not escaping:
                 game_state = "battle"
-                battle_ready = False
+                menu = 1
+                menu_ready = False
                 attack_ready = False
                 attack_time = None
-                draw_battle(joystick, player, monster)
+
+                draw_battle(joystick, player, monster, ball, menu)
 
             else:
                 draw_world(joystick, world, player, monster, ball)
 
         elif game_state == "battle":
 
-            # 플레이어 공격
+            # 조이스틱에서 손을 떼면 다시 메뉴 이동 가능
+            if joystick.button_L.value and joystick.button_R.value:
+                menu_ready = True
+
+            elif menu_ready:
+                menu_ready = False
+
+                # 왼쪽 메뉴 선택
+                if not joystick.button_L.value and menu > 0:
+                    menu -= 1
+
+                # 오른쪽 메뉴 선택
+                elif not joystick.button_R.value and menu < 2:
+                    menu += 1
+
+                draw_battle(joystick, player, monster, ball, menu)
+
+            # A 버튼으로 선택한 메뉴 실행
             if joystick.button_A.value:
                 attack_ready = True
 
             elif attack_ready:
                 attack_ready = False
 
-                if (attack_time is None and
-                    player.hp > 0 and monster.hp > 0):
+                if attack_time is None:
 
-                    monster.hp -= 1
-                    draw_battle(joystick, player, monster)
-
-                    if monster.hp > 0:
+                    # 회복
+                    if menu == 0:
+                        player.hp = min(10, player.hp + 3)
                         attack_time = time.monotonic() + 1
 
-            # 몬스터 반격
+                    # 공격
+                    elif menu == 1:
+                        monster.hp -= 1
+
+                        if monster.hp > 0:
+                            attack_time = time.monotonic() + 1
+
+                    # 도망
+                    elif menu == 2:
+                        game_state = "world"
+                        escaping = True
+
+                        draw_world(joystick, world, player, monster, ball)
+
+                    if game_state == "battle":
+                        draw_battle(joystick, player, monster, ball, menu)
+
+            # 1초 후 몬스터 반격
             if attack_time is not None:
                 if time.monotonic() >= attack_time:
                     player.hp -= 1
                     attack_time = None
-                    draw_battle(joystick, player, monster)
 
-            # 조이스틱을 이용한 월드 복귀
-            if (joystick.button_U.value and
-                joystick.button_D.value and
-                joystick.button_L.value and
-                joystick.button_R.value):
+                    draw_battle(joystick, player, monster, ball, menu)
 
-                battle_ready = True
+            # 승리 또는 패배 시 월드 복귀
+            if game_state == "battle":
+                if monster.hp <= 0 or player.hp <= 0:
+                    time.sleep(0.4)
+                    monster.hp = 10
+
+                    if player.hp <= 0:
+                        player.hp = 10
+
+                    game_state = "world"
+                    escaping = True
+                    attack_time = None
+
+                    draw_world(joystick, world, player, monster, ball)
 
             
             
