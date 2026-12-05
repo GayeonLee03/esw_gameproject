@@ -1,11 +1,15 @@
-import random
-
-class MonsterBall:
-    def __init__(self, image, x, y):
+class Monster:
+    def __init__(self, name, image, x, y, grade, hp, attack, ultimate, catch_rate):
+        self.name = name
         self.image = image
         self.x = x
         self.y = y
-        self.count = 0
+        self.grade = grade
+        self.max_hp = hp
+        self.hp = hp
+        self.attack = attack
+        self.ultimate = ultimate
+        self.catch_rate = catch_rate
 
     def draw(self, screen, camera_x, camera_y):
         screen.paste(
@@ -14,17 +18,27 @@ class MonsterBall:
             self.image
         )
 
-    def respawn(self, world, player, monster):
-        center_x = (240 - player.image.width) // 2
-        center_y = (240 - player.image.height) // 2
 
-        while True:
-            self.x = random.randint(
-                center_x, world.width - 240 + center_x
-            )
-            self.y = random.randint(
-                center_y, world.height - 240 + center_y
-            )
+class BasicMonster(Monster):
+    def __init__(self, image, x=0, y=0):
+        super().__init__("Chiikawa", image, x, y, "Basic", 15, 3, 5, 0)
 
-            if not player.collides_with(self):
-                break
+
+class CMonster(Monster):
+    def __init__(self, image, x=0, y=0):
+        super().__init__("Kurimanju", image, x, y, "C", 20, 4, 6, 100)
+
+
+class BMonster(Monster):
+    def __init__(self, image, x=0, y=0):
+        super().__init__("Hachiware", image, x, y, "B", 25, 5, 7, 80)
+
+
+class AMonster(Monster):
+    def __init__(self, image, x=0, y=0):
+        super().__init__("Usagi", image, x, y, "A", 30, 6, 8, 60)
+
+
+class SMonster(Monster):
+    def __init__(self, image, x=0, y=0):
+        super().__init__("Rakko", image, x, y, "S", 40, 8, 10, 40)
