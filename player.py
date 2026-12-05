@@ -3,7 +3,6 @@ class Player:
         self.image = image
         self.x = x
         self.y = y
-        self.hp = 10
 
     def draw(self, screen, camera_x, camera_y):
         screen.paste(
