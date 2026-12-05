@@ -5,23 +5,21 @@ class Player:
         self.y = y
 
     def draw(self, screen, camera_x, camera_y):
-        screen.paste(
-            self.image,
-            (self.x - camera_x, self.y - camera_y),
-            self.image
-        ) #월드좌표에서 카메라 좌표를 빼면 화면에서의 좌표가 나옴
+        x = self.x - camera_x
+        y = self.y - camera_y
+        screen.paste(self.image, (x, y), self.image)
 
-    def move(self, command, world_width, world_height):
-        if command['up_pressed']:
+    def move(self, up, down, left, right, world_width, world_height):
+        if up:
             self.y -= 5
 
-        if command['down_pressed']:
+        if down:
             self.y += 5
 
-        if command['left_pressed']:
+        if left:
             self.x -= 5
 
-        if command['right_pressed']:
+        if right:
             self.x += 5
 
         # 화면 중앙 좌표
@@ -29,22 +27,26 @@ class Player:
         center_y = (240 - self.image.height) // 2
 
         # 월드 이동 제한
-        self.x = max(center_x, min(
-        self.x, world_width - 240 + center_x
-        ))
+        max_x = world_width - 240 + center_x
+        max_y = world_height - 240 + center_y
 
-        self.y = max(center_y, min(
-        self.y, world_height - 240 + center_y
-        ))
+        if self.x < center_x:
+            self.x = center_x
+        if self.x > max_x:
+            self.x = max_x
+        if self.y < center_y:
+            self.y = center_y
+        if self.y > max_y:
+            self.y = max_y
 
-    #몬스터랑 플레이어 충돌감지
-    def collides_with(self, monster):
-        return (
-            self.x < monster.x + monster.image.width
-            and
-            self.x + self.image.width > monster.x
-            and
-            self.y < monster.y + monster.image.height
-            and
-            self.y + self.image.height > monster.y
-        )
+    # 좌우 또는 위아래가 떨어져 있으면 충돌하지 않음
+    def collides_with(self, other):
+        if self.x >= other.x + other.image.width:
+            return False
+        if self.x + self.image.width <= other.x:
+            return False
+        if self.y >= other.y + other.image.height:
+            return False
+        if self.y + self.image.height <= other.y:
+            return False
+        return True

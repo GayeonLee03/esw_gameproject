@@ -12,13 +12,12 @@ class Monster:
         self.catch_rate = catch_rate
 
     def draw(self, screen, camera_x, camera_y):
-        screen.paste(
-            self.image,
-            (self.x - camera_x, self.y - camera_y),
-            self.image
-        )
+        x = self.x - camera_x
+        y = self.y - camera_y
+        screen.paste(self.image, (x, y), self.image)
 
 
+# 몬스터별 설정: 이름, 이미지, 좌표, 등급, HP, 공격력, 궁극기, 포획률
 class BasicMonster(Monster):
     def __init__(self, image, x=0, y=0):
         super().__init__("Chiikawa", image, x, y, "Basic", 15, 3, 5, 0)
