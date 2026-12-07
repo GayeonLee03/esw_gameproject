@@ -9,25 +9,29 @@ from monster_ball import MonsterBall
 
 # 플레이어가 갈 수 있는 범위 안에서 랜덤 위치 생성
 # 몬스터와 볼이 서로 겹치지 않도록 함
+# item : 무작위로 배치할 객체
+# items : 무작위로 배치할 객체 리스트
 def random_place(item, world, player, items):
     center_x = (240 - player.image.width) // 2
     center_y = (240 - player.image.height) // 2
 
     while True:
+        #플레이어는 항상 월드 중앙에 있으므로 생성되는 위치 제한
         item.x = random.randint(center_x, world.width - 240 + center_x)
         item.y = random.randint(center_y, world.height - 240 + center_y)
 
         if player.collides_with(item):
-            continue
+            continue #item이 플레이어랑 처음부터 겹치면 다시 while문
 
         overlap = False
         for other in items:
             if other is item:
-                continue
+                continue #자기 자신과 동일한 객체인지 비교
 
             if abs(item.x - other.x) < 45 and abs(item.y - other.y) < 45:
                 overlap = True
                 break
+            #절댓값 구해서 다른 객체랑 겹치는지 확인
 
         if not overlap:
             break
@@ -39,23 +43,27 @@ def draw_world(joystick, world, player, monsters, ball, my_monster):
     camera_x = player.x - center_x
     camera_y = player.y - center_y
 
+    #PIL에 있는 이미지 자르기 메소드
     screen = world.crop((camera_x, camera_y, camera_x + 240, camera_y + 240))
     draw = ImageDraw.Draw(screen)
 
     for monster in monsters:
         monster.draw(screen, camera_x, camera_y)
-        x = monster.x - camera_x
+        x = monster.x - camera_x #등급 표시
         y = monster.y - camera_y
-        draw.text((x, y - 12), monster.grade, fill="white",
-                  stroke_width=1, stroke_fill="black")
+        #등급 표시
+        draw.text((x, y - 12), monster.grade, fill="white", #글씨 색
+                  stroke_width=1, stroke_fill="black") #테두리
 
     ball.draw(screen, camera_x, camera_y)
     player.draw(screen, camera_x, camera_y)
 
     # 화면 위에 장착 몬스터와 몬스터볼 개수 표시
-    draw.rectangle((3, 5, 140, 27), fill="black")
+    #(왼쪽 위, 오른쪽 하단)
+    draw.rectangle((3, 5, 140, 27), fill="black") #왼쪽 위 검은색 사각형
     draw.text((7, 10), my_monster.name + " [" + my_monster.grade + "]", fill="white")
-    draw.rectangle((175, 5, 235, 32), fill="black")
+
+    draw.rectangle((175, 5, 235, 32), fill="black") #오른쪽 위 검은색 사각형
     screen.paste(ball.image, (178, 7), ball.image)
     draw.text((205, 13), "x" + str(ball.count), fill="white")
 
@@ -63,17 +71,23 @@ def draw_world(joystick, world, player, monsters, ball, my_monster):
 
 
 def draw_battle(joystick, my_monster, enemy, ball, menu, turn, message=""):
-    battle_image = Image.open("images/battle.png").convert("RGB")
+    battle_image = Image.open("images/battle.png").convert("RGB") #배틀배경 이미지 불러오기
+
     my_x = 60 - my_monster.image.width // 2
     my_y = 128 - my_monster.image.height
+
     enemy_x = 186 - enemy.image.width // 2
     enemy_y = 86 - enemy.image.height
+
     battle_image.paste(my_monster.image, (my_x, my_y), my_monster.image)
     battle_image.paste(enemy.image, (enemy_x, enemy_y), enemy.image)
+
     draw = ImageDraw.Draw(battle_image)
-    draw.text((30, 5), str(ball.count), fill="black")
-    draw.text((8, 27), "Turn: " + str(turn), fill="white")
-    if turn % 3 == 0:
+
+    draw.text((30, 5), str(ball.count), fill="black") #몬스터볼 개수 표시
+    draw.text((8, 27), "Turn: " + str(turn), fill="white") #턴 개수
+
+    if turn % 3 == 0: 
         draw.text((8, 37), "B: ULT READY", fill="yellow")
     else:
         draw.text((8, 37), "B: Wait " + str(3 - turn % 3), fill="white")
@@ -117,7 +131,7 @@ def draw_capture(joystick, enemy, ball, filename, message=""):
         draw.text((8, 42), message, fill="white")
     joystick.disp.image(screen)
 
-# 포획이 끝나면 체력을 회복하고 위치를 바꿈
+# 포획이 끝나면 체력 회복 후 위치를 바꿈
 def finish_battle(my_monster, enemy, world, player, items):
     my_monster.hp = my_monster.max_hp
     enemy.hp = enemy.max_hp
@@ -129,7 +143,8 @@ def try_capture(enemy, ball, my_monster, player):
         return False
 
     ball.count -= 1
-    number = random.randint(1, 100)
+
+    number = random.randint(1, 100) #1~100까지의 난수 설정
     if number <= enemy.catch_rate:
         my_monster.equip(enemy)
         player.image = enemy.image
@@ -142,7 +157,7 @@ def main():
     start_image = Image.open("images/start.png").convert("RGB")
     rule_image = Image.open("images/rule.png").convert("RGB")
     world = Image.open("images/background.png").convert("RGB")
-    player_image = Image.open("images/player.png").convert("RGBA")
+    player_image = Image.open("images/player.png").convert("RGBA") #투명배경
     start_x = (world.width - player_image.width) // 2
     start_y = (world.height - player_image.height) // 2
     player = Player(player_image, start_x, start_y)
@@ -150,7 +165,7 @@ def main():
     basic = BasicMonster(player_image)
     my_monster = EquippedMonster(basic)
 
-    # 등급마다 다른 34 x 40 이미지 사용
+    # 등급마다 다른 34 x 40 이미지 사용 리스트
     monsters = [
         CMonster(Image.open("images/monster_C.png").convert("RGBA")),
         BMonster(Image.open("images/monster_B.png").convert("RGBA")),
@@ -161,6 +176,7 @@ def main():
     ball = MonsterBall(Image.open("images/monster_ball.png").convert("RGBA"), 0, 0)
     ball.count = 1  # 처음에도 포획을 시도할 수 있도록 한 개 지급
 
+    # 객체 리스트
     items = monsters + [ball]
     for item in items:
         random_place(item, world, player, items)
@@ -213,7 +229,7 @@ def main():
                 ball.count += 1
                 random_place(ball, world, player, items)
 
-            if avoid_enemy is not None:
+            if avoid_enemy is not None: #배틀에서 지거나 도망 시 재배틀 방지
                 if not player.collides_with(avoid_enemy):
                     avoid_enemy = None
 
@@ -221,7 +237,7 @@ def main():
                 if player.collides_with(wild) and wild is not avoid_enemy:
                     enemy = wild
                     game_state = "battle"
-                    menu = 1
+                    menu = 1 #공격을 기본
                     turn = 1
                     draw_battle(joystick, my_monster, enemy, ball, menu, turn)
                     break
@@ -230,10 +246,11 @@ def main():
                 draw_world(joystick, world, player, monsters, ball, my_monster)
 
         elif game_state == "battle":
-            if press_left and menu > 0:
+            if press_left and menu > 0: #조이스틱으로 메뉴 왼쪽
                 menu -= 1
                 draw_battle(joystick, my_monster, enemy, ball, menu, turn)
-            elif press_right and menu < 2:
+
+            elif press_right and menu < 2: #조이스틱으로 메뉴 오른쪽
                 menu += 1
                 draw_battle(joystick, my_monster, enemy, ball, menu, turn)
 
@@ -241,25 +258,29 @@ def main():
             message = ""
 
             if press_a:
-                if menu == 0:
+                if menu == 0: #회복
                     my_monster.hp += my_monster.max_hp // 2
+
                     if my_monster.hp > my_monster.max_hp:
                         my_monster.hp = my_monster.max_hp
+
                     message = "Healed!"
                     acted = True
-                elif menu == 1:
+
+                elif menu == 1:#단순 공격
                     enemy.hp -= my_monster.attack
                     if enemy.hp < 0:
                         enemy.hp = 0
                     message = "ATK: -" + str(my_monster.attack)
                     acted = True
-                elif menu == 2:
+
+                elif menu == 2: #도망
                     enemy.hp = enemy.max_hp
                     my_monster.hp = my_monster.max_hp
                     avoid_enemy = enemy
                     game_state = "world"
 
-            # 궁극기는 공격 메뉴에서 3, 6, 9...턴에 사용 가능
+            # 궁극기는 공격 메뉴에서 3의 배수 턴에 사용 가능
             elif press_b and menu == 1:
                 if turn % 3 == 0:
                     enemy.hp -= my_monster.ultimate
@@ -267,14 +288,14 @@ def main():
                         enemy.hp = 0
                     message = "ULT: -" + str(my_monster.ultimate)
                     acted = True
-                else:
+                else: #3의 배수 턴이 아니면
                     draw_battle(joystick, my_monster, enemy, ball, menu, turn,
                                 "ULT not ready!")
 
             if acted:
                 # 내 공격 결과 먼저 표시
                 draw_battle(joystick, my_monster, enemy, ball, menu, turn, message)
-                time.sleep(1)
+                time.sleep(1) #1초 대기
 
                 if enemy.hp == 0:
                     game_state = "capture"

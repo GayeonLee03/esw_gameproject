@@ -11,7 +11,7 @@ class Player:
 
     def move(self, up, down, left, right, world_width, world_height):
         if up:
-            self.y -= 5
+            self.y -= 5 
 
         if down:
             self.y += 5
@@ -27,7 +27,7 @@ class Player:
         center_y = (240 - self.image.height) // 2
 
         # 월드 이동 제한
-        max_x = world_width - 240 + center_x
+        max_x = world_width - 240 + center_x #플레이어가 움직일 수 있는 월드에서의 최대
         max_y = world_height - 240 + center_y
 
         if self.x < center_x:
@@ -40,6 +40,7 @@ class Player:
             self.y = max_y
 
     # 좌우 또는 위아래가 떨어져 있으면 충돌하지 않음
+    #아래 조건 중 하나라도 만족하면 접촉X
     def collides_with(self, other):
         if self.x >= other.x + other.image.width:
             return False
@@ -49,4 +50,4 @@ class Player:
             return False
         if self.y + self.image.height <= other.y:
             return False
-        return True
+        return True 
